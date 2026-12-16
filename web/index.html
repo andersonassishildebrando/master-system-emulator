@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Master System</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<aside id="library">
+  <header>
+    <h1>Cartuchos</h1>
+    <button id="refresh" title="Reler a pasta do servidor">Atualizar</button>
+  </header>
+  <input id="search" type="search" placeholder="Buscar jogo" aria-label="Buscar jogo" autocomplete="off">
+  <p id="count" role="status"></p>
+  <ul id="roms"></ul>
+</aside>
+
+<main>
+  <div id="stage">
+    <canvas id="screen" width="256" height="192"></canvas>
+    <div id="message"><p>Escolha um cartucho na lista para ligar o console.</p></div>
+  </div>
+
+  <div id="bar">
+    <strong id="title">Nenhum cartucho</strong>
+    <div id="actions">
+      <button id="skip" hidden>Pular BIOS</button>
+      <button id="pause" disabled>Pause</button>
+      <button id="power" disabled>Reiniciar</button>
+      <label>Volume <input id="volume" type="range" min="0" max="100" value="70"></label>
+      <button id="full" disabled>Tela cheia</button>
+    </div>
+  </div>
+
+  <div id="touch" aria-hidden="true">
+    <div id="dpad"></div>
+    <div id="buttons"><span data-btn="16">1</span><span data-btn="32">2</span></div>
+  </div>
+
+  <p id="help"><kbd>←↑↓→</kbd> direcional <kbd>Z</kbd> botão 1 <kbd>X</kbd> botão 2 <kbd>Enter</kbd> Pause. Controles USB e Bluetooth funcionam: o primeiro é o jogador 1, o segundo é o jogador 2.</p>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

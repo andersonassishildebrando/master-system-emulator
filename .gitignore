@@ -1,0 +1,10 @@
+# BIOS e ROMs têm direitos autorais: cada um usa as extraídas do próprio console
+*.sms
+*.zip
+*.srm
+/bios/*
+!/bios/LEIAME.md
+/roms/*
+!/roms/LEIAME.md
+# Endereço do servidor, só neste computador
+/servidor.txt
