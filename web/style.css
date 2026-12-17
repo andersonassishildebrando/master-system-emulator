@@ -31,6 +31,19 @@ h1 { font-size: 18px; margin: 0; }
 #roms button:hover { background: var(--bg); border-color: transparent; }
 #roms button[aria-current=true] { border-left-color: var(--red); background: var(--bg); }
 #roms small { display: block; color: var(--dim); font-size: 12px; }
+#roms ul { list-style: none; margin: 0; padding: 0; }
+#roms details > ul { padding-left: 10px; margin-bottom: 6px; }
+#roms summary {
+  display: flex; justify-content: space-between; gap: 8px; padding: 8px 10px; cursor: pointer;
+  font-weight: 700; border-radius: 4px; user-select: none; margin-top: 4px;
+  color: #ffc857; background: #ffc8571a; border-left: 3px solid #ffc857;
+}
+#roms summary::before { content: "\25B8"; margin-right: 2px; }
+#roms details[open] > summary::before { content: "\25BE"; }
+#roms summary { list-style: none; justify-content: flex-start; }
+#roms summary::-webkit-details-marker { display: none; }
+#roms summary:hover { background: #ffc85733; }
+#roms summary .n { margin-left: auto; color: #ffc857; opacity: .75; font-weight: 400; font-size: 12px; align-self: center; }
 
 main { display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 16px; gap: 12px; }
 #stage { position: relative; flex: 1; min-height: 0; background: #000; display: grid; place-items: center; container-type: size; }

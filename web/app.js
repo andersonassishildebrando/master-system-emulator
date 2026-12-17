@@ -47,19 +47,42 @@ async function refresh() {
   try { roms = await listRoms(); draw(); }
   catch (e) { roms = []; draw(); $('count').textContent = e.message; }
 }
+// Pastas abertas na lista (sobrevive aos redesenhos); a busca abre todas as pastas com resultado.
+const openFolders = new Set();
 function draw() {
   const fold = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
   const q = fold($('search').value.trim());
   const shown = roms.filter((r) => fold(r.path).includes(q));
   $('count').textContent = roms.length === 0 ? 'Nenhuma ROM na pasta do servidor ainda.'
     : q ? `${shown.length} de ${roms.length} jogos` : `${roms.length} ${roms.length === 1 ? 'jogo' : 'jogos'}`;
-  $('roms').replaceChildren(...shown.map((r) => {
+
+  const groups = new Map();
+  for (const r of shown) (groups.get(r.folder) ?? groups.set(r.folder, []).get(r.folder)).push(r);
+  const folders = [...groups.keys()].sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true }));
+
+  const romItem = (r) => {
     const li = document.createElement('li'), b = document.createElement('button'), s = document.createElement('small');
     b.textContent = r.name;
-    s.textContent = (r.folder ? `${r.folder} · ` : '') + `${Math.max(1, Math.round(r.size / 1024))} KB`;
+    s.textContent = `${Math.max(1, Math.round(r.size / 1024))} KB`;
     b.setAttribute('aria-current', current?.path === r.path);
     b.append(s); b.onclick = () => play(r);
     li.append(b); return li;
+  };
+
+  $('roms').replaceChildren(...folders.map((folder) => {
+    const list = groups.get(folder);
+    if (!folder) { // ROMs soltas na raiz de roms/ ficam sem pasta
+      const ul = document.createElement('ul'); ul.className = 'root';
+      ul.append(...list.map(romItem)); const li = document.createElement('li'); li.append(ul); return li;
+    }
+    const li = document.createElement('li'), d = document.createElement('details');
+    const sum = document.createElement('summary'), n = document.createElement('span');
+    sum.textContent = folder.split('/').join(' › ');
+    n.textContent = list.length; n.className = 'n'; sum.append(n);
+    d.open = !!q || openFolders.has(folder) || list.some((r) => r.path === current?.path);
+    d.ontoggle = () => { if (q) return; d.open ? openFolders.add(folder) : openFolders.delete(folder); };
+    const ul = document.createElement('ul'); ul.append(...list.map(romItem));
+    d.append(sum, ul); li.append(d); return li;
   }));
 }
 $('search').oninput = draw;

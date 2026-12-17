@@ -16,7 +16,7 @@ Precisa apenas do [Node.js](https://nodejs.org):
 
     node test/serve.js 8092 "C:\minhas roms"
 
-Abra http://localhost:8092. Aceita `.sms`, `.bin` e `.zip`, com subpastas.
+Abra http://localhost:8092. Aceita `.sms`, `.bin` e `.zip`. Cada subpasta vira um grupo que abre e fecha na lista (por exemplo `USA`, `Europe`, `Traduzidas`).
 
 **Controles:** setas, Z (botão 1), X (botão 2) e Enter (Pause). Controles USB/Bluetooth e toque também funcionam.
 
