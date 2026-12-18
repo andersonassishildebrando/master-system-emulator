@@ -23,6 +23,24 @@ button:disabled { opacity: .45; cursor: default; }
 :focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
 
 
+/* ---------- Abertura ---------- */
+#splash {
+  position: fixed; inset: 0; z-index: 50;
+  display: grid; place-content: center; justify-items: center; gap: 22px;
+  background: inherit; background-color: var(--paper); transition: opacity .45s;
+}
+#splash.gone { opacity: 0; pointer-events: none; }
+#splash img { width: min(86vw, 560px); height: auto; }
+#splash .logo { margin-bottom: 10px; }
+#splash .pad { filter: drop-shadow(0 12px 18px #0003); }
+#splash .track {
+  width: min(70vw, 380px); height: 12px; padding: 2px;
+  background: var(--case); border: 2px solid #000; border-radius: 2px;
+}
+#load-bar { width: 0; height: 100%; background: linear-gradient(var(--red), var(--red-dark)); transition: width .35s; }
+#load-text { margin: 0; color: var(--case); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; }
+@media (prefers-reduced-motion: reduce) { #splash, #load-bar { transition: none; } }
+
 /* ---------- Console ---------- */
 #console {
   display: flex; flex-direction: column; min-width: 0; min-height: 0;

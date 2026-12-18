@@ -211,4 +211,19 @@ function loop(now) {
   $('skip').hidden = !sms.inBios;
 }
 requestAnimationFrame(loop);
-refresh();
+
+// Abertura: mostra o progresso real (BIOS e lista de ROMs) e some quando tudo estiver pronto.
+async function start() {
+  const shownAt = performance.now();
+  const step = (pct, text) => { $('load-bar').style.width = pct + '%'; $('load-text').textContent = text; };
+  step(35, 'Ligando o console…');
+  try { biosData = await fetchBytes(BIOS_URL); } catch { /* tenta de novo ao abrir um jogo */ }
+  step(65, 'Lendo os cartuchos…');
+  await refresh();
+  step(100, 'Pronto');
+  await new Promise((r) => setTimeout(r, Math.max(400, 1400 - (performance.now() - shownAt))));
+  $('splash').classList.add('gone');
+  $('splash').addEventListener('transitionend', () => $('splash').remove(), { once: true });
+  setTimeout(() => $('splash')?.remove(), 1000);
+}
+start();
