@@ -9,30 +9,31 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<aside id="library">
-  <header>
-    <h1>Cartuchos</h1>
-    <button id="refresh" title="Reler a pasta do servidor">Atualizar</button>
-  </header>
-  <input id="search" type="search" placeholder="Buscar jogo" aria-label="Buscar jogo" autocomplete="off">
-  <p id="count" role="status"></p>
-  <ul id="roms"></ul>
-</aside>
+<main id="console">
+  <div class="top" aria-hidden="true">
+    <span class="grille"></span>
+    <span class="plate"><b>MASTER SYSTEM</b></span>
+    <span class="grille"></span>
+  </div>
 
-<main>
   <div id="stage">
     <canvas id="screen" width="256" height="192"></canvas>
     <div id="message"><p>Escolha um cartucho na lista para ligar o console.</p></div>
   </div>
 
   <div id="bar">
-    <strong id="title">Nenhum cartucho</strong>
+    <div class="stripe">
+      <span class="brand" aria-hidden="true">MASTER SYSTEM</span>
+      <strong id="title">Nenhum cartucho</strong>
+      <span class="slot-label">POWER</span>
+    </div>
     <div id="actions">
-      <button id="skip" hidden>Pular BIOS</button>
-      <button id="pause" disabled>Pause</button>
-      <button id="power" disabled>Reiniciar</button>
-      <label>Volume <input id="volume" type="range" min="0" max="100" value="70"></label>
-      <button id="full" disabled>Tela cheia</button>
+      <button id="power" disabled><span>Reiniciar</span></button>
+      <button id="pause" disabled><span>Pause</span></button>
+      <button id="skip" hidden><span>Pular BIOS</span></button>
+      <button id="wide" aria-pressed="true" title="Alternar entre 16:9 e 4:3"><span>16:9</span></button>
+      <button id="full" disabled><span>Tela cheia</span></button>
+      <label class="volume"><span>Volume</span><input id="volume" type="range" min="0" max="100" value="70"></label>
     </div>
   </div>
 
@@ -41,8 +42,20 @@
     <div id="buttons"><span data-btn="16">1</span><span data-btn="32">2</span></div>
   </div>
 
-  <p id="help"><kbd>←↑↓→</kbd> direcional <kbd>Z</kbd> botão 1 <kbd>X</kbd> botão 2 <kbd>Enter</kbd> Pause. Controles USB e Bluetooth funcionam: o primeiro é o jogador 1, o segundo é o jogador 2.</p>
+  <p id="help"><kbd>←↑↓→</kbd> direcional <kbd>Z</kbd> botão 1 <kbd>X</kbd> botão 2 <kbd>Enter</kbd> Pause. Controles USB e Bluetooth: o primeiro é o jogador 1, o segundo o jogador 2.</p>
 </main>
+
+<aside id="library">
+  <header>
+    <h1>Cartuchos</h1>
+    <p id="count" role="status"></p>
+    <button id="refresh" title="Reler a pasta do servidor">Atualizar</button>
+  </header>
+  <div class="stripe">
+    <input id="search" type="search" placeholder="Buscar jogo" aria-label="Buscar jogo" autocomplete="off">
+  </div>
+  <ul id="roms"></ul>
+</aside>
 <script type="module" src="app.js"></script>
 </body>
 </html>

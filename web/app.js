@@ -131,6 +131,15 @@ const act = (id, fn) => { $(id).onclick = (e) => { fn(); e.currentTarget.blur();
 act('power', () => sms?.powerOn());
 act('skip', () => sms?.powerOn({ skipBios: true }));
 act('pause', () => sms?.pause());
+// Formato da imagem: 16:9 (esticada) ou 4:3 (original). A escolha fica salva no navegador.
+function setWide(on) {
+  document.body.classList.toggle('wide', on);
+  $('wide').setAttribute('aria-pressed', on);
+  $('wide').firstElementChild.textContent = on ? '16:9' : '4:3';
+  localStorage.setItem('sms:wide', on ? '1' : '0');
+}
+setWide(localStorage.getItem('sms:wide') !== '0');
+act('wide', () => setWide(!document.body.classList.contains('wide')));
 act('full', () => (document.fullscreenElement ? document.exitFullscreen() : $('stage').requestFullscreen?.()));
 
 // ---------- Controles ----------
