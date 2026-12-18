@@ -44,7 +44,7 @@ typedef struct {
   uint8_t ram[0x2000], cart_ram[0x8000];
   int bank[3], cm_bank[3], map_ctl, mem_ctl, io_ctl;
   int64_t cycle_target;
-  bool opening, handoff;
+  bool opening, handoff, sg_ram_2000;
 } SMS;
 
 extern SMS sms;
@@ -54,7 +54,8 @@ extern int sms_audio_len;
 extern uint8_t sms_pad[2];
 
 // Os dados precisam continuar válidos enquanto o cartucho estiver inserido.
-void sms_insert(const uint8_t *rom, size_t rom_size, const uint8_t *bios, size_t bios_size);
+// sg: cartucho de SG-1000/SC-3000, sem mapeador de bancos.
+void sms_insert(const uint8_t *rom, size_t rom_size, const uint8_t *bios, size_t bios_size, bool sg);
 void sms_power_on(bool skip_bios);
 void sms_frame(void);
 

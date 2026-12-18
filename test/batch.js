@@ -7,13 +7,13 @@ import { SMS } from '../web/core/sms.js';
 
 const bios = new Uint8Array(fs.readFileSync(new URL('../bios/SMS_us_1.3.sms', import.meta.url)));
 const [dir, out, frames = '1500'] = process.argv.slice(2);
-const files = fs.readdirSync(dir).filter((f) => /\.sms$/i.test(f)).sort();
+const files = fs.readdirSync(dir).filter((f) => /\.(sms|sg)$/i.test(f)).sort();
 const cols = 8, rows = Math.ceil(files.length / cols), W = cols * 256, HH = rows * 192;
 const img = new Uint32Array(W * HH);
 
 files.forEach((name, n) => {
   const sms = new SMS({ bios });
-  sms.insert(new Uint8Array(fs.readFileSync(path.join(dir, name))));
+  sms.insert(new Uint8Array(fs.readFileSync(path.join(dir, name))), null, { sg: /\.sg$/i.test(name) });
   let handoff = 0, peak = 0, err = '';
   try {
     for (let f = 1; f <= +frames; f++) {

@@ -16,7 +16,7 @@ Precisa apenas do [Node.js](https://nodejs.org):
 
     node test/serve.js 8092 "C:\minhas roms"
 
-Abra http://localhost:8092. Aceita `.sms`, `.bin` e `.zip`. Cada subpasta vira um grupo que abre e fecha na lista (por exemplo `USA`, `Europe`, `Traduzidas`).
+Abra http://localhost:8092. Aceita `.sms`, `.sg` (SG-1000), `.bin` e `.zip`. Cada subpasta vira um grupo que abre e fecha na lista (por exemplo `USA`, `Europe`, `Traduzidas`).
 
 **Controles:** setas, Z (botão 1), X (botão 2) e Enter (Pause). Controles USB/Bluetooth e toque também funcionam.
 
@@ -54,6 +54,7 @@ Para remover:
 ## Limites
 
 - Console americano, NTSC 60 Hz. Som FM, pistola e óculos 3D não são emulados.
+- Jogos de SG-1000 (`.sg`) rodam como num Master System, com a RAM extra dos cartuchos de Taiwan. SC-3000 e SF-7000 (teclado) não são suportados.
 - A checagem de cabeçalho e checksum da BIOS não é aplicada, porque ela recusa ROMs traduzidas. O botão **Pular BIOS** corta também a abertura.
 - O progresso salvo em cartuchos com bateria fica no navegador usado.
 

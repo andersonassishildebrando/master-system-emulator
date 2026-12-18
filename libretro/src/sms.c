@@ -8,7 +8,7 @@ SMS sms;
 uint8_t sms_pad[2];
 static const uint8_t *rom, *bios;
 static size_t rom_size, bios_size;
-static bool codemasters;
+static bool codemasters, sg;
 
 static bool is_codemasters(void) {
   if (rom_size < 0x8000) return false;
@@ -16,11 +16,12 @@ static bool is_codemasters(void) {
   return sum && ((sum + inv) & 0xffff) == 0;
 }
 
-void sms_insert(const uint8_t *r, size_t rs, const uint8_t *b, size_t bs) {
+void sms_insert(const uint8_t *r, size_t rs, const uint8_t *b, size_t bs, bool is_sg) {
   // Alguns gravadores acrescentam um cabeçalho de 512 bytes.
   if (rs % 0x4000 == 512) { r += 512; rs -= 512; }
   rom = r; rom_size = rs; bios = b; bios_size = bs;
-  codemasters = is_codemasters();
+  sg = is_sg;
+  codemasters = !sg && is_codemasters();
   memset(&sms, 0, sizeof sms);
   z80_init();
   psg_init();
@@ -41,7 +42,7 @@ void sms_power_on(bool skip_bios) {
   sms.ram[0] = sms.mem_ctl;
   sms.cycle_target = 0;
   sms.opening = !skip_bios;
-  sms.handoff = false;
+  sms.handoff = sms.sg_ram_2000 = false;
   if (skip_bios) {  // registradores como a BIOS os deixa
     sms.vdp.reg[0] = 0x36; sms.vdp.reg[1] = 0xa0;
     sms.cpu.im = 1;
@@ -55,6 +56,12 @@ int bus_read(int a) {
   const uint8_t *mem = in_bios ? bios : rom;
   size_t size = in_bios ? bios_size : rom_size;
   if (!mem) return 0xff;
+  if (!in_bios && sg) {
+    // RAM extra dos cartuchos: 8000-BFFF (até 32 KB de ROM) ou 2000-3FFF (Taiwan, ativada na 1ª escrita)
+    if (a >= 0x8000 && size <= 0x8000) return sms.cart_ram[a & 0x1fff];
+    if (sms.sg_ram_2000 && a >= 0x2000 && a < 0x4000) return sms.cart_ram[0x2000 | (a & 0x1fff)];
+    return (size_t)a < size ? mem[a] : 0xff;
+  }
   int slot = a >> 14, off = a & 0x3fff;
   if (!in_bios && codemasters) return mem[(sms.cm_bank[slot] * 0x4000 + off) % size];
   if (a < 0x400) return (size_t)a < size ? mem[a] : 0xff;
@@ -65,11 +72,17 @@ int bus_read(int a) {
 void bus_write(int a, int v) {
   if (a >= 0xc000) {
     sms.ram[a & 0x1fff] = v;
+    if (sg && sms.mem_ctl & BIOS_OFF) return;
     if (a == 0xfffc) sms.map_ctl = v;
     else if (a > 0xfffc) sms.bank[a - 0xfffd] = v;
     return;
   }
   if (!(sms.mem_ctl & BIOS_OFF) || sms.mem_ctl & CART_OFF) return;
+  if (sg) {
+    if (a >= 0x8000 && rom_size <= 0x8000) sms.cart_ram[a & 0x1fff] = v;
+    else if (a >= 0x2000 && a < 0x4000) { sms.sg_ram_2000 = true; sms.cart_ram[0x2000 | (a & 0x1fff)] = v; }
+    return;
+  }
   if (codemasters) { if ((a & 0x3fff) == 0) sms.cm_bank[a >> 14] = v; return; }
   if (a >= 0x8000 && sms.map_ctl & 8) sms.cart_ram[(a & 0x3fff) | (sms.map_ctl & 4 ? 0x4000 : 0)] = v;
 }

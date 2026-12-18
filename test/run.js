@@ -20,7 +20,7 @@ function png(fb, w, h) {
 }
 
 const sms = new SMS({ bios });
-sms.insert(rom && rom !== '-' ? new Uint8Array(fs.readFileSync(rom)) : null);
+sms.insert(rom && rom !== '-' ? new Uint8Array(fs.readFileSync(rom)) : null, null, { sg: /\.sg$/i.test(rom || '') });
 const want = new Set(shots.split(',').map(Number));
 const press = new Map(keys.split(',').filter(Boolean).map((k) => k.split(':').map(Number)));
 let inBios = true, peak = 0;

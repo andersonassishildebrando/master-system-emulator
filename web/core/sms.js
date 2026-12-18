@@ -37,9 +37,12 @@ export class SMS {
     this.powerOn();
   }
 
-  insert(rom, save) {
+  // sg: cartucho de SG-1000/SC-3000, sem mapeador de bancos. Alguns trazem RAM extra: em 8000-BFFF
+  // (até 32 KB de ROM) ou em 2000-3FFF (cartuchos de Taiwan), ativada na primeira escrita.
+  insert(rom, save, { sg = false } = {}) {
     this.rom = rom ? cleanRom(rom) : null;
-    this.codemasters = !!this.rom && isCodemasters(this.rom);
+    this.sg = sg && !!this.rom;
+    this.codemasters = !this.sg && !!this.rom && isCodemasters(this.rom);
     this.cartRam.fill(0);
     if (save) this.cartRam.set(save.subarray(0, 0x8000));
     this.saveDirty = false;
@@ -57,6 +60,7 @@ export class SMS {
     this.memCtl = skipBios ? 0xa8 : 0xe0;
     this.ram[0] = this.memCtl;
     this.cycleTarget = 0;
+    this.sgRam2000 = false;
     this.opening = !skipBios; // abertura da BIOS em andamento
     this.handoff = false;
     if (skipBios) { // registradores como a BIOS os deixa
@@ -72,6 +76,11 @@ export class SMS {
     const bios = !(this.memCtl & BIOS_OFF);
     const mem = bios ? this.bios : this.memCtl & CART_OFF ? null : this.rom;
     if (!mem) return 0xff;
+    if (!bios && this.sg) {
+      if (a >= 0x8000 && mem.length <= 0x8000) return this.cartRam[a & 0x1fff];
+      if (this.sgRam2000 && a >= 0x2000 && a < 0x4000) return this.cartRam[0x2000 | (a & 0x1fff)];
+      return a < mem.length ? mem[a] : 0xff;
+    }
     const slot = a >> 14;
     if (!bios && this.codemasters) return mem[(this.cmBank[slot] * 0x4000 + (a & 0x3fff)) % mem.length];
     if (a < 0x400) return mem[a];
@@ -82,11 +91,17 @@ export class SMS {
   write(a, v) {
     if (a >= 0xc000) {
       this.ram[a & 0x1fff] = v;
+      if (this.sg && !this.inBios) return;
       if (a === 0xfffc) this.mapCtl = v;
       else if (a > 0xfffc) this.bank[a - 0xfffd] = v;
       return;
     }
     if (this.inBios || this.memCtl & CART_OFF) return;
+    if (this.sg) {
+      if (a >= 0x8000 && this.rom.length <= 0x8000) { this.cartRam[a & 0x1fff] = v; this.saveDirty = true; }
+      else if (a >= 0x2000 && a < 0x4000) { this.sgRam2000 = true; this.cartRam[0x2000 | (a & 0x1fff)] = v; }
+      return;
+    }
     if (this.codemasters) { if ((a & 0x3fff) === 0) this.cmBank[a >> 14] = v; return; }
     if (a >= 0x8000 && this.mapCtl & 8) {
       this.cartRam[(a & 0x3fff) | (this.mapCtl & 4 ? 0x4000 : 0)] = v;

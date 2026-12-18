@@ -112,12 +112,12 @@ async function play(rom) {
   const audioReady = startAudio().catch(() => {});  // precisa começar dentro do clique
   message('Carregando…');
   try {
-    const data = await loadRom(rom.path);
+    const { data, name } = await loadRom(rom.path);
     biosData ??= await fetchBytes(BIOS_URL);
     await Promise.race([audioReady, new Promise((r) => setTimeout(r, 3000))]); // sem som, o jogo abre mesmo assim
     if (ticket !== loading) return;
     const next = new SMS({ bios: biosData, sampleRate: audio.ac.sampleRate });
-    next.insert(data, readSave(rom));
+    next.insert(data, readSave(rom), { sg: /\.sg$/i.test(name) });
     sms = next; current = rom;
     $('title').textContent = rom.name;
     for (const id of ['pause', 'power', 'full']) $(id).disabled = false;

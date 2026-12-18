@@ -1,6 +1,6 @@
 display_name = "Sega - Master System (Master System BIOS)"
 authors = "Anderson"
-supported_extensions = "sms|bin"
+supported_extensions = "sms|sg|bin"
 corename = "Master System BIOS"
 categories = "Emulator"
 systemname = "Sega - Master System"

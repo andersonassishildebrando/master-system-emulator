@@ -41,7 +41,7 @@ void retro_get_system_info(struct retro_system_info *info) {
   memset(info, 0, sizeof *info);
   info->library_name = "Master System BIOS";
   info->library_version = "1.0";
-  info->valid_extensions = "sms|bin";
+  info->valid_extensions = "sms|sg|bin";
 }
 
 void retro_get_system_av_info(struct retro_system_av_info *info) {
@@ -103,7 +103,9 @@ bool retro_load_game(const struct retro_game_info *game) {
     struct retro_message msg = { "BIOS SMS_us_1.3.sms nao encontrada na pasta system: iniciando sem a abertura", 300 };
     env(RETRO_ENVIRONMENT_SET_MESSAGE, &msg);
   }
-  sms_insert(rom, game->size, bios, bios_size);
+  const char *ext = game->path ? strrchr(game->path, '.') : NULL;
+  bool sg = ext && (ext[1] | 32) == 's' && (ext[2] | 32) == 'g' && !ext[3];
+  sms_insert(rom, game->size, bios, bios_size, sg);
   if (!opening) sms_power_on(true);
   return true;
 }

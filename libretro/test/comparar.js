@@ -8,10 +8,10 @@ import { SMS } from '../../web/core/sms.js';
 const [exe, core, sys, dir, frames = '2000'] = process.argv.slice(2);
 const bios = new Uint8Array(fs.readFileSync(path.join(sys, 'SMS_us_1.3.sms')));
 let equal = 0, different = 0, fps = [];
-for (const name of fs.readdirSync(dir).filter((n) => /\.sms$/i.test(n))) {
+for (const name of fs.readdirSync(dir).filter((n) => /\.(sms|sg)$/i.test(n))) {
   const rom = path.join(dir, name), s = new SMS({ bios, sampleRate: 44100 });
   let hv = 2166136261, ha = 2166136261;
-  s.insert(new Uint8Array(fs.readFileSync(rom)));
+  s.insert(new Uint8Array(fs.readFileSync(rom)), null, { sg: /\.sg$/i.test(name) });
   for (let f = 1; f <= +frames; f++) {
     s.pad[0] = f > 700 && f % 120 < 8 ? 16 : 0;
     s.frame();

@@ -1,6 +1,7 @@
 # Núcleo para RetroArch (libretro)
 
 Versão em C do emulador da pasta `web`. Executa a BIOS e inicia o jogo logo após a abertura.
+Aceita ROMs de Master System (`.sms`, `.bin`) e de SG-1000 (`.sg`).
 
 ## Arquivos prontos
 
